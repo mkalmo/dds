@@ -32,16 +32,7 @@ const PrintBoardComp = (props: Props) => {
                     </span>
                     <PrintHandComp num={1} cards={nCards}/>
                 </div>
-                <div className='biddingCell'>
-                    {props.bidding && (
-                        <div className='bidding'>
-                            {props.bidding.map((row, i) =>
-                                <div key={i}>
-                                    {row.map(b => b.padEnd(4)).join('')}
-                                </div>
-                            )}
-                        </div>
-                    )}
+                <div>
                 </div>
                 <div><PrintHandComp num={1} cards={wCards}/></div>
                 <div>{props.num}</div>
@@ -50,13 +41,18 @@ const PrintBoardComp = (props: Props) => {
                 <div><PrintHandComp num={1} cards={sCards}/></div>
                 <div></div>
             </div>
-            {/*<div className='tricks'>*/}
-            {/*    { props.exercise.tricks.map(*/}
-            {/*        (trick, i) => <TrickComp key={i} trick={ trick } />)  }*/}
-            {/*</div>*/}
-            <footer className='footer'>
-                { props.exercise.deal.getPbn(Player.West) }
-            </footer>
+            <div className='meta-info'>
+                <div className='pbn'>
+                    { props.exercise.deal.getPbn(Player.West) }
+                </div>
+                <div className='bidding'>
+                    {props.bidding && props.bidding.map((row, i) =>
+                        <div key={i}>
+                            {row.map(b => b.padEnd(4)).join('')}
+                        </div>
+                    )}
+                </div>
+            </div>
         </div>);
 }
 

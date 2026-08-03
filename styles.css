@@ -57,14 +57,17 @@ body {
     padding: 1px;
 }
 
-.biddingCell {
-    justify-content: flex-start !important;
-    align-items: flex-start !important;
+.meta-info {
+    font-family: "Ubuntu Mono", monospace;
+}
+
+.pbn {
+    padding-top: 1.5rem;
+    font-size: 0.5rem;
 }
 
 .bidding {
-    font-size: 0.9rem;
-    white-space: pre;
+    font-size: 1rem;
     padding: 0.3rem;
 }
 
@@ -183,11 +186,6 @@ body {
     border-top-width: 1px;
     border-top-style: solid;
     border-top-color: gray;
-}
-
-footer {
-    padding-top: 1.5rem;
-    font-size: 0.5rem;
 }
 
 .board-list {

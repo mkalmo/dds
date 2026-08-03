@@ -36,8 +36,21 @@ if ($cmd === 'save-board') {
     }
 
     $pbn = escapeshellarg($pbn);
-    $output = shell_exec("docker run --rm bridgit:local bid --deal $pbn 2>&1");
 
+    $outputLines = [];
+    $exitCode = -1;
+    exec("docker run --rm bridgit:local bid --deal $pbn 2>&1", $outputLines, $exitCode);
+
+    if ($exitCode !== 0) {
+        http_response_code(500);
+        echo json_encode([
+            'error' => 'bid command failed (exit code ' . $exitCode . ')',
+            'details' => implode("\n", $outputLines)
+        ]);
+        exit;
+    }
+
+    $output = implode("\n", $outputLines);
     $lines = explode("\n", trim($output));
 
     // Find the last header block and extract bidding rows after it
