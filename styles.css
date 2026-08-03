@@ -10,14 +10,9 @@ body {
 
 .frames {
     display: grid;
-    grid-template-rows: auto 2.5rem;
-    grid-template-columns: auto 9rem;
+    grid-template-columns: auto 15rem;
     break-before: page;
-    /*border: 1px solid black;*/
-}
-
-.frames .footer {
-    /*border: 1px solid black;*/
+    /*border: 1px solid gray;*/
 }
 
 .controls {
@@ -59,6 +54,7 @@ body {
 
 .meta-info {
     font-family: "Ubuntu Mono", monospace;
+    padding-left: 1rem;
 }
 
 .pbn {
