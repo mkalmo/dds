@@ -21,4 +21,8 @@ export default class Dao {
     async updateBoardDifficulty(boardId: number, difficulty: number): Promise<ApiResponse<BoardData>> {
         return callApi('save-board', 'POST', { id: boardId, difficulty });
     }
+
+    async getBidding(pbn: string): Promise<ApiResponse<string[][]>> {
+        return callApi('bid&pbn=' + encodeURIComponent(pbn), 'GET', null);
+    }
 }

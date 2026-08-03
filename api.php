@@ -26,6 +26,44 @@ if ($cmd === 'save-board') {
 } else if ($cmd === 'get-boards') {
         echo json_encode($repository->findAll());
 
+} else if ($cmd === 'bid') {
+    $pbn = $_GET['pbn'] ?? '';
+
+    if (empty($pbn)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Missing pbn parameter']);
+        exit;
+    }
+
+    $pbn = escapeshellarg($pbn);
+    $output = shell_exec("docker run --rm bridgit:local bid --deal $pbn 2>&1");
+
+    $lines = explode("\n", trim($output));
+
+    // Find the last header block and extract bidding rows after it
+    $biddingRows = [];
+    $headerFound = false;
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if (preg_match('/^WEST\s+NORTH\s+EAST\s+SOUTH/', $trimmed)) {
+            $headerFound = true;
+            $biddingRows = [];
+            continue;
+        }
+        if (!$headerFound) continue;
+        if ($trimmed === '') continue;
+
+        // Split on whitespace and shorten Pass -> P
+        $bids = preg_split('/\s+/', $trimmed);
+        $bids = array_map(function($b) {
+            return $b === 'Pass' ? 'P' : $b;
+        }, $bids);
+
+        $biddingRows[] = array_values($bids);
+    }
+
+    echo json_encode($biddingRows);
+
 } else {
     http_response_code(400);
     echo json_encode(['error' => 'Unknown command']);

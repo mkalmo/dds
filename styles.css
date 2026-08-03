@@ -57,6 +57,17 @@ body {
     padding: 1px;
 }
 
+.biddingCell {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+}
+
+.bidding {
+    font-size: 0.9rem;
+    white-space: pre;
+    padding: 0.3rem;
+}
+
 .print-table .hand span:not(:last-child) {
     padding-right: 0.8rem;
 }

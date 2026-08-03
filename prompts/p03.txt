@@ -1,0 +1,16 @@
+make a plan to add bidding info to  #/generate-print/<no> view.
+
+the command for info is
+
+docker run --rm bridgit:local bid --deal "W:AT97.Q5.Q2.AKT72 KJ86.JT6.AJ987.J 5432.9873.T43.95 Q.AK42.K65.Q8643"
+
+only the last part of the output is relevant i.e.
+WEST  NORTH EAST  SOUTH
+1C    1D    Pass  2C
+Pass  Pass  Pass
+
+shorten it to
+1C  1D  P  2C
+P   P   P
+
+The bidding info should go to top right section.
