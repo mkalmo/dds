@@ -55,10 +55,12 @@ body {
 .meta-info {
     font-family: "Ubuntu Mono", monospace;
     padding-left: 1rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .pbn {
-    padding-top: 1.5rem;
+    margin-top: auto;
     font-size: 0.5rem;
 }
 

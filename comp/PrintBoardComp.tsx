@@ -42,15 +42,15 @@ const PrintBoardComp = (props: Props) => {
                 <div></div>
             </div>
             <div className='meta-info'>
-                <div className='pbn'>
-                    { props.exercise.deal.getPbn(Player.West) }
-                </div>
                 <div className='bidding'>
                     {props.bidding && props.bidding.map((row, i) =>
                         <div key={i}>
                             {row.map(b => b.padEnd(4)).join('')}
                         </div>
                     )}
+                </div>
+                <div className='pbn'>
+                    { props.exercise.deal.getPbn(Player.West) }
                 </div>
             </div>
         </div>);
