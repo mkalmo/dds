@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {createExercise, generateBoard} from "../modules/generator.ts";
 import Wasm, {DDSModule} from "../modules/Wasm.ts";
 import PrintBoardComp from "./PrintBoardComp.tsx";
 import Dao from "../modules/Dao.ts";
+import Exercise from "../modules/Exercise.ts";
 import { Player } from "../modules/constants.ts";
 
 declare var Module: DDSModule;
@@ -11,35 +12,37 @@ interface Props {
     count: number
 }
 
+const MAX_ATTEMPTS = 200;
+
 const GeneratePrintBoardListComp = ({count}: Props) => {
 
     const wasm = new Wasm(Module);
 
-    const exercises = useMemo(() =>
-        Array.from({length: count}).map(() => {
-            return createExercise(generateBoard(wasm), wasm);
-        }), [count]);
-
-    const [biddings, setBiddings] = useState<(string[][] | null)[]>(
-        Array.from({length: count}, () => null));
+    const [exercises, setExercises] = useState<Exercise[]>([]);
+    const [biddings, setBiddings] = useState<(string[][] | null)[]>([]);
 
     useEffect(() => {
         const dao = new Dao();
+        const accepted: { exercise: Exercise; bidding: string[][] }[] = [];
 
-        exercises.forEach((ex, i) => {
-            const pbn = ex.deal.getPbn(Player.West);
-            console.log(pbn);
-            dao.getBidding(pbn).then(result => {
-                if (result.success) {
-                    setBiddings(prev => {
-                        const updated = [...prev];
-                        updated[i] = result.data;
-                        return updated;
-                    });
+        async function generateUntilFull() {
+            let attempts = 0;
+            while (accepted.length < count && attempts < MAX_ATTEMPTS) {
+                attempts++;
+                const ex = createExercise(generateBoard(wasm), wasm);
+                const pbn = ex.deal.getPbn(Player.West);
+                const result = await dao.getBidding(pbn);
+
+                if (result.success && ewHasMajorOrNTBid(result.data)) {
+                    accepted.push({ exercise: ex, bidding: result.data });
+                    setExercises(accepted.map(a => a.exercise));
+                    setBiddings(accepted.map(a => a.bidding));
                 }
-            });
-        });
-    }, [exercises]);
+            }
+        }
+
+        generateUntilFull();
+    }, [count]);
 
     return (
         <>
@@ -50,6 +53,20 @@ const GeneratePrintBoardListComp = ({count}: Props) => {
                                 bidding={biddings[i]}/>)
             }
         </>);
+}
+
+// Bidding rows have columns W, N, E, S.
+// Check if E (col 2) or W (col 0) made any major suit or NT bid.
+function ewHasMajorOrNTBid(bidding: string[][]): boolean {
+    for (const row of bidding) {
+        for (const col of [0, 2]) {
+            const bid = row[col];
+            if (bid && /\d[SHN]/.test(bid)) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 export default GeneratePrintBoardListComp;
