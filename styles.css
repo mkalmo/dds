@@ -10,8 +10,10 @@ body {
 
 .frames {
     display: grid;
-    grid-template-columns: auto 15rem;
+    grid-template-columns: auto 12rem;
     break-before: page;
+    margin-bottom: 2rem;
+    margin-top: 0.5rem;
     /*border: 1px solid gray;*/
 }
 
@@ -26,10 +28,10 @@ body {
 
 .print-table {
     display: grid;
-    grid-template-columns: 15rem 15rem 15rem;
-    grid-template-rows: 12rem 12rem 12rem;
+    grid-template-columns: 16rem 16rem 16rem;
+    grid-template-rows: 14rem 13rem 13rem;
     font-family: "Ubuntu Mono", monospace;
-    font-size: 2.2rem;
+    font-size: 2.5rem;
 }
 
 .northCell {
