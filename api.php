@@ -69,7 +69,6 @@ if ($cmd === 'save-board') {
         // Split on whitespace and shorten Pass -> P
         $bids = preg_split('/\s+/', $trimmed);
         $bids = array_map(function($b) {
-            error_log($b);
             if ($b === 'Pass') return 'P';
             $b = str_replace('Convention', 'Conv', $b);
             $b = str_replace('Double', '', $b);
