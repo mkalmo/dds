@@ -10,7 +10,7 @@ body {
 
 .frames {
     display: grid;
-    grid-template-columns: auto 12rem;
+    grid-template-columns: auto 11rem;
     break-before: page;
     margin-bottom: 2rem;
     margin-top: 0.5rem;
@@ -28,8 +28,8 @@ body {
 
 .print-table {
     display: grid;
-    grid-template-columns: 16rem 16rem 16rem;
-    grid-template-rows: 14rem 13rem 13rem;
+    grid-template-columns: 16rem 17rem 16rem;
+    grid-template-rows: 14.5rem 13.5rem 13.5rem;
     font-family: "Ubuntu Mono", monospace;
     font-size: 2.5rem;
 }
@@ -56,7 +56,7 @@ body {
 
 .meta-info {
     font-family: "Ubuntu Mono", monospace;
-    padding-left: 1rem;
+    padding-left: 0.3rem;
     display: flex;
     flex-direction: column;
 }
