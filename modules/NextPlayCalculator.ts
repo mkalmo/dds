@@ -2,6 +2,8 @@ import Card from "./Card.ts";
 import NextPlaysResult from "./NextPlaysResult.ts";
 import { Player, Strain } from "./constants.ts";
 import Deal from "./Deal.ts";
+import Board from "./Board.ts";
+import Wasm from "./Wasm.ts";
 
 export default class NextPlayCalculator {
 
@@ -12,7 +14,8 @@ export default class NextPlayCalculator {
     }
 
     getNextPlay(): Card {
-        const correctPlays = this.nextPlays.getCorrectPlays();
+        const correctPlays = this.nextPlays.getCorrectPlays()
+            .sort((a, b) => a.scalarRank - b.scalarRank);
 
         if (this.ourTurn() && this.opponentsHaveTrumps()) {
             return correctPlays
@@ -36,5 +39,12 @@ export default class NextPlayCalculator {
     private opponentsHaveTrumps(): boolean {
         return this.getOpponentCards()
             .find(c => c.suit === this.strain) !== undefined;
+    }
+
+    static fromBoard(board: Board, wasm: Wasm): NextPlayCalculator {
+        const playsResult = wasm.nextPlays(
+            board.getTrickStartPbn(), board.strain, board.plays.map(p => p.card));
+
+        return new NextPlayCalculator(playsResult, board.deal, board.strain);
     }
 }

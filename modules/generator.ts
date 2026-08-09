@@ -136,12 +136,7 @@ export function createExercise(board: Board, wasm: Wasm): Exercise {
     const tmpBoard = new Board(board.getTrickStartPbn(), board.strain);
     let first = true;
     while (!tmpBoard.isCompleted()) {
-        const playsResult = wasm.nextPlays(
-            tmpBoard.getTrickStartPbn(), tmpBoard.strain, tmpBoard.plays.map(p => p.card));
-
-        const calc = new NextPlayCalculator(playsResult, tmpBoard.deal, tmpBoard.strain);
-
-        let card = calc.getNextPlay();
+        const card = NextPlayCalculator.fromBoard(tmpBoard, wasm).getNextPlay();
 
         // if (first) {
         //     console.log(card);
@@ -149,7 +144,7 @@ export function createExercise(board: Board, wasm: Wasm): Exercise {
         //     card = new Card('6', 'C');
         // }
 
-        tmpBoard.play(playsResult.player, card);
+        tmpBoard.play(tmpBoard.player, card);
     }
 
     return new Exercise(board.deal,
