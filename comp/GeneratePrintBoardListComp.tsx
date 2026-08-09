@@ -56,17 +56,17 @@ const GeneratePrintBoardListComp = ({count}: Props) => {
 }
 
 // Bidding rows have columns W, N, E, S.
-// Check if E (col 2) or W (col 0) made any major suit or NT bid.
+// Check if the first bid from E-W is a major suit or NT.
+// Responses to partner's bid do not count.
 function ewHasMajorOrNTBid(bidding: string[][]): boolean {
+    const ewBids: (string | undefined)[] = [];
     for (const row of bidding) {
-        for (const col of [0, 2]) {
-            const bid = row[col];
-            if (bid && /\d[SHN]/.test(bid)) {
-                return true;
-            }
-        }
+        ewBids.push(row[0], row[2]);
     }
-    return false;
+
+    const firstBid = ewBids.find(bid => bid && bid !== 'Pass');
+
+    return firstBid != null && /\d[SHN]/.test(firstBid);
 }
 
 export default GeneratePrintBoardListComp;
