@@ -5,46 +5,37 @@ import Deal from "./Deal.ts";
 import Board from "./Board.ts";
 import Wasm from "./Wasm.ts";
 
-export default class NextPlayCalculator {
+function ourTurn(nextPlays: NextPlaysResult): boolean {
+    return nextPlays.player === Player.North
+        || nextPlays.player === Player.South;
+}
 
-    constructor(
-        private readonly nextPlays: NextPlaysResult,
-        private readonly deal: Deal,
-        private readonly strain: Strain) {
+function getOpponentCards(deal: Deal): Card[] {
+    return [Player.East, Player.West]
+        .flatMap(player => deal.getPlayerCards(player));
+}
+
+function opponentsHaveTrumps(deal: Deal, strain: Strain): boolean {
+    return getOpponentCards(deal)
+        .find(c => c.suit === strain) !== undefined;
+}
+
+export function getNextPlay(nextPlays: NextPlaysResult, deal: Deal, strain: Strain): Card {
+    const correctPlays = nextPlays.getCorrectPlays()
+        .sort((a, b) => a.scalarRank - b.scalarRank);
+
+    if (ourTurn(nextPlays) && opponentsHaveTrumps(deal, strain)) {
+        return correctPlays
+            .find(card => card.suit === strain)
+            || correctPlays[0];
     }
 
-    getNextPlay(): Card {
-        const correctPlays = this.nextPlays.getCorrectPlays()
-            .sort((a, b) => a.scalarRank - b.scalarRank);
+    return correctPlays[0];
+}
 
-        if (this.ourTurn() && this.opponentsHaveTrumps()) {
-            return correctPlays
-                .find(card => card.suit === this.strain)
-                || correctPlays[0];
-        }
+export function calculateNextPlay(board: Board, wasm: Wasm): Card {
+    const playsResult = wasm.nextPlays(
+        board.getTrickStartPbn(), board.strain, board.plays.map(p => p.card));
 
-        return correctPlays[0];
-    }
-
-    private ourTurn(): boolean {
-        return this.nextPlays.player === Player.North
-            || this.nextPlays.player === Player.South;
-    }
-
-    private getOpponentCards(): Card[] {
-        return [Player.East, Player.West]
-            .flatMap(player => this.deal.getPlayerCards(player));
-    }
-
-    private opponentsHaveTrumps(): boolean {
-        return this.getOpponentCards()
-            .find(c => c.suit === this.strain) !== undefined;
-    }
-
-    static fromBoard(board: Board, wasm: Wasm): NextPlayCalculator {
-        const playsResult = wasm.nextPlays(
-            board.getTrickStartPbn(), board.strain, board.plays.map(p => p.card));
-
-        return new NextPlayCalculator(playsResult, board.deal, board.strain);
-    }
+    return getNextPlay(playsResult, board.deal, board.strain);
 }

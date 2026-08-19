@@ -4,7 +4,7 @@ import Card from "./Card.ts";
 import Board from "./Board.ts";
 import Exercise from "./Exercise.ts";
 import Wasm from "./Wasm.ts";
-import NextPlayCalculator from "./NextPlayCalculator.ts";
+import { calculateNextPlay } from "./NextPlayCalculator.ts";
 
 function getDeck() {
     const deck = [];
@@ -136,7 +136,7 @@ export function createExercise(board: Board, wasm: Wasm): Exercise {
     const tmpBoard = new Board(board.getTrickStartPbn(), board.strain);
     let first = true;
     while (!tmpBoard.isCompleted()) {
-        const card = NextPlayCalculator.fromBoard(tmpBoard, wasm).getNextPlay();
+        const card = calculateNextPlay(tmpBoard, wasm);
 
         // if (first) {
         //     console.log(card);

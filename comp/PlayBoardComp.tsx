@@ -6,7 +6,7 @@ import Board from "../modules/Board.ts";
 import Wasm, {DDSModule} from "../modules/Wasm.ts";
 import {formatStrain} from "../modules/common.ts";
 import {Play} from "../modules/types.ts";
-import NextPlayCalculator from "../modules/NextPlayCalculator.ts";
+import { calculateNextPlay } from "../modules/NextPlayCalculator.ts";
 import {Link} from "react-router-dom";
 
 declare var Module: DDSModule;
@@ -124,7 +124,7 @@ export default class PlayBoardComp extends Component<Props, State> {
         if (this.isDefense) {
             let maxMoves = 4 - board.plays.length;
             while (board.player !== this.defensePlayer && maxMoves > 0) {
-                board.play(board.player, NextPlayCalculator.fromBoard(board, wasm).getNextPlay());
+                board.play(board.player, calculateNextPlay(board, wasm));
                 maxMoves--;
             }
         } else {
@@ -132,7 +132,7 @@ export default class PlayBoardComp extends Component<Props, State> {
                 return;
             }
 
-            board.play(board.player, NextPlayCalculator.fromBoard(board, wasm).getNextPlay());
+            board.play(board.player, calculateNextPlay(board, wasm));
         }
     }
 
