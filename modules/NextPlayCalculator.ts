@@ -1,6 +1,6 @@
 import Card from "./Card.ts";
 import NextPlaysResult from "./NextPlaysResult.ts";
-import { Player, Strain } from "./constants.ts";
+import { Player, PlayPosition, Strain } from "./constants.ts";
 import Deal from "./Deal.ts";
 import Board from "./Board.ts";
 import Wasm from "./Wasm.ts";
@@ -20,9 +20,13 @@ function opponentsHaveTrumps(deal: Deal, strain: Strain): boolean {
         .find(c => c.suit === strain) !== undefined;
 }
 
-export function getNextPlay(nextPlays: NextPlaysResult, deal: Deal, strain: Strain): Card {
+export function getNextPlay(nextPlays: NextPlaysResult, deal: Deal, strain: Strain, playPosition: PlayPosition): Card {
+    const thirdHand = playPosition === PlayPosition.Third;
+
     const correctPlays = nextPlays.getCorrectPlays()
-        .sort((a, b) => a.scalarRank - b.scalarRank);
+        .sort((a, b) => thirdHand
+            ? b.scalarRank - a.scalarRank
+            : a.scalarRank - b.scalarRank);
 
     if (ourTurn(nextPlays) && opponentsHaveTrumps(deal, strain)) {
         return correctPlays
@@ -37,5 +41,5 @@ export function calculateNextPlay(board: Board, wasm: Wasm): Card {
     const playsResult = wasm.nextPlays(
         board.getTrickStartPbn(), board.strain, board.plays.map(p => p.card));
 
-    return getNextPlay(playsResult, board.deal, board.strain);
+    return getNextPlay(playsResult, board.deal, board.strain, board.plays.length);
 }

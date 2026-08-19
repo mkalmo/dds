@@ -1,4 +1,4 @@
-import { Suit } from "../modules/constants.ts";
+import { PlayPosition, Suit } from "../modules/constants.ts";
 import Deal from "../modules/Deal.ts";
 import Wasm from "../modules/Wasm.ts";
 // @ts-ignore
@@ -16,4 +16,4 @@ const result = new Wasm(wasmModule).nextPlays(pbn, Suit.Spades, []);
 
 console.log(result.getCorrectPlays());
 
-console.log(getNextPlay(result, deal, Suit.Spades));
+console.log(getNextPlay(result, deal, Suit.Spades, PlayPosition.First));

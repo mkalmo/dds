@@ -80,3 +80,9 @@ export const SUIT_RANKS1 = new Map<string, number>([
     ['C', 3]
 ]);
 
+export enum PlayPosition {
+    First = 0,
+    Second = 1,
+    Third = 2,
+    Fourth = 3
+}
