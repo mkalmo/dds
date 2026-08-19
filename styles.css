@@ -221,3 +221,12 @@ body {
 .board-item .play-links a:hover {
     text-decoration: underline;
 }
+
+.board-item .delete-btn {
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.board-item .delete-btn:hover {
+    opacity: 1;
+}

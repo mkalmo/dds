@@ -25,4 +25,8 @@ export default class Dao {
     async getBidding(pbn: string): Promise<ApiResponse<string[][]>> {
         return callApi('bid&pbn=' + encodeURIComponent(pbn), 'GET', null);
     }
+
+    async deleteBoard(boardId: number): Promise<ApiResponse<void>> {
+        return callApi('delete-board', 'POST', { id: boardId });
+    }
 }

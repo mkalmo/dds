@@ -83,6 +83,25 @@ if ($cmd === 'save-board') {
 
     echo json_encode($biddingRows);
 
+} else if ($cmd === 'delete-board') {
+    $raw = file_get_contents('php://input');
+
+    $postData = json_decode($raw, true);
+
+    if (!$postData || !isset($postData['id'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Missing board id']);
+        exit;
+    }
+
+    try {
+        $repository->deleteById(intval($postData['id']));
+        echo json_encode(['success' => true]);
+    } catch (RuntimeException $e) {
+        http_response_code(404);
+        echo json_encode(['error' => $e->getMessage()]);
+    }
+
 } else {
     http_response_code(400);
     echo json_encode(['error' => 'Unknown command']);

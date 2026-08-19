@@ -174,9 +174,6 @@ class BoardRepository {
         return $updatedBoard;
     }
 
-    /**
-     * Save a board (create or update based on presence of ID)
-     */
     public function save(array $boardData): BoardDto {
         if (isset($boardData['id'])) {
             return $this->update(intval($boardData['id']), $boardData);
@@ -185,5 +182,19 @@ class BoardRepository {
 
             return $this->create($board);
         }
+    }
+
+    public function deleteById(int $id): bool {
+        $data = $this->loadData();
+
+        $data['boards'] = array_values(array_filter($data['boards'], function($board) use ($id) {
+            return $board['id'] !== $id;
+        }));
+
+        if (!$this->saveData($data)) {
+            throw new RuntimeException('Failed to delete board');
+        }
+
+        return true;
     }
 }
