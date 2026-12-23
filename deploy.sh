@@ -4,12 +4,11 @@ npx webpack
 
 path='/var/www/html/dds'
 
+mkdir -p ${path}/dist
+
 cp index-dist.html ${path}/index.html
 cp styles.css ${path}
 cp out.js ${path}
-cp ./*.php ${path}
-
-mkdir -p ${path}/dist
+cp api.py config.py data_file.py web_helper.py ${path}
 
 cp dist/code.bundle.js ${path}/dist
-

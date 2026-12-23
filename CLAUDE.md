@@ -14,7 +14,7 @@ npx webpack          # Build production bundle (outputs to dist/code.bundle.js)
 npm test             # Run Jest test suite
 ```
 
-**Development server**: Use `http-server .` to serve static files (PHP server needed for API endpoints).
+**Development server**: `./serve-dev.sh` (static files + Python CGI on port 8080). See `install.txt`.
 
 **Deployment**: `./deploy.sh` copies build to `/var/www/html/dds`.
 
@@ -65,8 +65,8 @@ Uses two parallel module systems:
 
 ### Data Persistence
 
-- **Dao.ts** → **api-caller.ts** → `api.php` → **BoardRepository.php**
-- Storage: `data.json` file (JSON-based persistence)
+- **Dao.ts** → **api-caller.ts** → `api.py` (Python CGI, with `web_helper.py`, `data_file.py`, `config.py`)
+- Storage: `data.json` file (JSON-based persistence, may be edited by hand)
 - Operations: save, get, update difficulty rating
 
 ## Key Technical Notes

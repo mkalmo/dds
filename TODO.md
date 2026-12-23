@@ -1,25 +1,10 @@
 ## Confirmed bugs
 
-- [ ] **`api.php` — uncaught exceptions from `BoardRepository`**
-  `save()`/`create()`/`update()` throw `RuntimeException` (duplicate PBN, missing fields,
-  board not found) but `api.php` has no try/catch. Client gets a 500 with a PHP fatal-error
-  body instead of JSON, so the UI only shows "API call failed with status 500".
-  Fix: wrap handlers in try/catch and return a JSON error with an appropriate status code.
-
-- [ ] **`BoardRepository.php` — dynamic properties on `BoardDto` (lines 139–140)**
-  `$board->createdAt` / `$board->updatedAt` are not declared on the class. Deprecated in
-  PHP 8.2+ (notices can corrupt the JSON response). Also dropped on read (`fromArray()`
-  ignores them) and `update()` never refreshes `updatedAt`.
-  Fix: declare the properties on `BoardDto` and handle them in `fromArray()`/`update()`.
-
 ## Minor / fragile spots
 
 - [ ] **`modules/NextPlaysResult.ts` (line 38)** — `[play.rank, ...play.equals].sort()` sorts
   ranks lexicographically ('2' < 'A' < 'J' < 'Q' < 'T'), not by card value. Consumers taking
   `correctPlays[0]` get an arbitrary, alphabetically-first card.
-
-- [ ] **`BoardRepository.php` — `loadData()`** — empty/corrupted `data.json` makes
-  `json_decode` return `null`, violating the `array` return type (fatal error).
 
 - [ ] **`comp/GeneratePrintBoardListComp.tsx`** — `count` prop typed `number` but receives a
   string from the route param; works only via coercion in `Array.from({length: count})`.
@@ -68,13 +53,10 @@
   to serve SystemJS. Fix: consolidate on Vite; drop `libs/`, `systemjs-setup.js`, `babel.min.js`.
 
 - [ ] **No real API contract; inconsistent error handling** — client `ApiResponse` is synthesized from
-  HTTP status alone; PHP returns raw DTOs or varying error shapes whose bodies are discarded.
+  HTTP status alone; the API returns raw objects or varying error shapes whose bodies are discarded.
   TS code throws strings in some places, `Error` in others; `error-reporter.ts` manipulates the DOM
   outside React; `api-caller` console-logs while callers also call `showApiError`.
-  Fix: PHP always returns `{success, data, error}`; throw only `Error`; one user-facing error channel.
-
-- [ ] **`data.json` read-modify-write with no locking** — concurrent saves can lose writes, `nextId`
-  can race. Fix: `flock()` or SQLite.
+  Fix: the API always returns `{success, data, error}`; throw only `Error`; one user-facing error channel.
 
 - [ ] **`PlayBoardComp` has too many responsibilities** — opponent AI, mode logic, undo semantics,
   keyboard handling, wrong-card acceptance, and rendering in one class component.
@@ -100,4 +82,4 @@
 3. Standardize API envelope + error handling.
 4. Extract game logic from `PlayBoardComp`; add tests around it.
 5. Consolidate build on Vite; cleanup pass.
-6. Opportunistic: immutable/source-of-truth board model, file locking.
+6. Opportunistic: immutable/source-of-truth board model.

@@ -23,7 +23,7 @@ export async function callApi(
         options.body = JSON.stringify(body);
     }
 
-    let url = `api.php?cmd=${cmd}`;
+    let url = `api.py?cmd=${cmd}`;
 
     try {
         // For GET requests, don't send the options to avoid CORS preflight

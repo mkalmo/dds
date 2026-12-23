@@ -1,0 +1,35 @@
+Running from the project directory
+----------------------------------
+
+./serve-dev.sh
+
+Serves the app on http://localhost:8080/ and runs .py files as CGI scripts.
+Needs only python3 (and docker with the bridgit:local image for bidding).
+
+
+Deploying to /var/www/html/dds
+------------------------------
+
+sudo apt install fcgiwrap
+
+Add to the nginx server block:
+
+location ~ \.py$ {
+    gzip off;
+    include fastcgi_params;
+    fastcgi_pass unix:/var/run/fcgiwrap.socket;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+}
+
+Then run ./deploy.sh
+
+The boards are in /var/www/html/dds/data.json, which deploy.sh never touches.
+It can be edited by hand; if it is not valid JSON, the app shows an error and
+leaves the file as it is.
+
+The old api.php and BoardRepository.php in that directory are unused and can
+be removed.
+
+The scripts run as the web server user (www-data). That user needs
+- write access to /var/www/html/dds/data.json
+- permission to run docker (for bidding)
