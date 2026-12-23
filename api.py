@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """The board API: api.py?cmd=save-board|get-boards|delete-board|bid"""
 
-import re
-import subprocess
 import sys
 import traceback
 from datetime import datetime
@@ -137,33 +135,34 @@ def shorten_bid(bid):
     return bid
 
 
-def parse_bidding(output):
-    """Return the bidding rows that follow the last header line."""
-    rows = []
-    header_found = False
-    for line in output.splitlines():
-        line = line.strip()
-        if re.match(r'WEST\s+NORTH\s+EAST\s+SOUTH', line):
-            header_found = True
-            rows = []
-        elif header_found and line:
-            rows.append([shorten_bid(b) for b in line.split()])
-    return rows
+def bidding_rows(pbn):
+    """The auction as rows of bids under West, North, East, South, followed
+    by the rows of the numbered notes on those bids."""
+    # Imported here, so that the other commands do not load the bidder.
+    from bidding.__main__ import auction_lines
+    from bidding.api import bid_calls
+    from bidding.model import Auction, Game, Vulnerable
+
+    try:
+        game = Game.from_deal(pbn, str(Vulnerable.NONE))
+    except ValueError as e:
+        raise ApiError(400, 'Invalid pbn parameter', str(e))
+
+    auction = Auction()
+    for call in bid_calls(game):
+        notes = ';'.join(str(a) for a in call.annotations)
+        auction.add(call.call, notes)
+
+    _header, *lines = auction_lines(game.dealer, auction)
+    return [[shorten_bid(b) for b in line.split()]
+            for line in lines if line.strip()]
 
 
 def cmd_bid(web):
     pbn = web.get_param('pbn')
     if not pbn:
         raise ApiError(400, 'Missing pbn parameter')
-
-    result = subprocess.run(
-        ['docker', 'run', '--rm', 'bridgit:local', 'bid', '--deal', pbn],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, errors='replace')
-    if result.returncode != 0:
-        raise ApiError(500, 'bid command failed (exit code '
-                            f'{result.returncode})', result.stdout.rstrip())
-    return parse_bidding(result.stdout)
+    return bidding_rows(pbn)
 
 
 # ---------------------------------------------------------------- dispatch

@@ -46,6 +46,10 @@ Uses two parallel module systems:
   - `nextPlays(pbn, strain, plays)` - Get optimal plays for current position
 - **DDTableResult.ts** / **NextPlaysResult.ts** - Parse solver responses
 
+### Bidding (`bidding/`)
+
+2/1 bidder in Python, ported from the C# Bridgit library (MIT, see `bidding/LICENSE`). Runtime code only; tests and C# parity tools are in the Bridgit repository (`python/`). `api.py?cmd=bid` calls it directly. From the command line: `python3 -m bidding bid --deal "N:..."`
+
 ### React Components (`comp/`)
 
 - **AppComp.tsx** - Root with React Router v5, WASM initialization

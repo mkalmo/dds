@@ -4,7 +4,7 @@ Running from the project directory
 ./serve-dev.sh
 
 Serves the app on http://localhost:8080/ and runs .py files as CGI scripts.
-Needs only python3 (and docker with the bridgit:local image for bidding).
+Needs only python3 (3.12 or later, for the bidder in bidding/).
 
 
 Deploying to /var/www/html/dds
@@ -30,6 +30,5 @@ leaves the file as it is.
 The old api.php and BoardRepository.php in that directory are unused and can
 be removed.
 
-The scripts run as the web server user (www-data). That user needs
-- write access to /var/www/html/dds/data.json
-- permission to run docker (for bidding)
+The scripts run as the web server user (www-data). That user needs write access
+to /var/www/html/dds/data.json
